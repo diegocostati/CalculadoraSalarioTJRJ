@@ -40,9 +40,9 @@ const tabelaChefiaTJRJ = {
 };
 
 // Constantes de Benefícios e Parâmetros Fiscais Vigentes em 2026
-const AUX_ALIMENTACAO = 3270.32;
-const AUX_TRANSPORTE = 1254.00;
-const TETO_AUX_CRECHE_INDIVIDUAL = 1765.59;
+const AUX_ALIMENTACAO = 3420.00;
+const AUX_TRANSPORTE = 1320.00;
+const TETO_AUX_CRECHE_INDIVIDUAL = 1843.13;
 const DEDUCAO_DEP_IR = 189.59;
 const TETO_INSS = 8475.55;
 const ALIQUOTA_RIOPREV = 0.14;
