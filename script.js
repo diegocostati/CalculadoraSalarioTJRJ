@@ -211,7 +211,7 @@ function montarTexto(d) {
     `*Líquido estimado: ${formatarMoeda(d.liquido)}*`,
     "",
     `Faça a sua simulação: ${ENDERECO}`,
-    "Comissão de Aprovados de TI: @aprovadostjrjti25"
+    "Comissão de Aprovados de TI no Instagram: @aprovadostjrjti25"
   ].join("\n").replace(/\u00a0/g, " ");
 }
 
@@ -279,11 +279,12 @@ function desenharImagem(d) {
 
   // Créditos
   c.fillStyle = "#1e293b";
-  c.fillRect(0, 1050, tela.width, 300);
-  texto("Faça a sua simulação", margem, 1118, 34, "#cbd5e1");
-  texto(ENDERECO.replace("https://", "").replace(/\/$/, ""), margem, 1168, 36, "#7dd3fc", { peso: 700 });
-  texto("Comissão de Aprovados de TI · @aprovadostjrjti25", margem, 1238, 34, "#f8fafc", { peso: 700 });
-  texto("Valores estimados. Ferramenta sem vínculo com o TJRJ.", margem, 1294, 28, "#a3b1c6");
+  c.fillRect(0, 1030, tela.width, 320);
+  texto("Faça a sua simulação", margem, 1092, 32, "#cbd5e1");
+  texto(ENDERECO.replace("https://", "").replace(/\/$/, ""), margem, 1140, 36, "#7dd3fc", { peso: 700 });
+  texto("Comissão de Aprovados de TI", margem, 1204, 32, "#cbd5e1");
+  texto("Instagram: @aprovadostjrjti25", margem, 1252, 36, "#f8fafc", { peso: 700 });
+  texto("Valores estimados. Ferramenta sem vínculo com o TJRJ.", margem, 1312, 28, "#a3b1c6");
 
   return new Promise(resolver => tela.toBlob(resolver, "image/png"));
 }
