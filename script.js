@@ -5,6 +5,7 @@
 // Ao lançar nova versão, altere aqui: o aviso inicial volta a aparecer uma vez
 const VERSAO = "1.3";
 const CHAVE_AVISO = "calcTJRJ-aviso-aceito";
+const ENDERECO = "https://diegocostati.github.io/CalculadoraSalarioTJRJ/";
 
 function formatarMoeda(valor) {
   return valor.toLocaleString("pt-BR", {
@@ -55,6 +56,105 @@ function lerFormulario() {
   };
 }
 
+// Nome do cargo e do padrão, como aparecem nos menus ("A1 (inicial...)" vira "A1")
+function descreverServidor() {
+  const texto = id => {
+    const campo = document.getElementById(id);
+    return campo.options[campo.selectedIndex].text;
+  };
+  return {
+    cargo: texto("cargo"),
+    padrao: texto("padrao").split(" (")[0],
+    trienios: texto("trieniosQuantidade")
+  };
+}
+
+// Monta uma linha do demonstrativo; linhas com valor zero não aparecem
+function linha(nome, valor, { sinal = "", nota = "", classe = "" } = {}) {
+  if (Math.abs(valor) < 0.005) return "";
+  return `
+    <div class="linha ${classe}">
+      <dt>${nome}${nota ? `<small>${nota}</small>` : ""}</dt>
+      <dd>${sinal}${formatarMoeda(valor)}</dd>
+    </div>`;
+}
+
+function bloco(titulo, total, linhas, { sinal = "", classe = "" } = {}) {
+  return `
+    <section class="bloco ${classe}">
+      <h3><span>${titulo}</span><span>${sinal}${formatarMoeda(total)}</span></h3>
+      <dl>${linhas.join("")}</dl>
+    </section>`;
+}
+
+function montarDemonstrativo(entrada, r) {
+  const { cargo, padrao } = descreverServidor();
+  const porcento = valor => `${valor.toLocaleString("pt-BR")}%`;
+  const descontos = r.brutoAposTeto + r.totalAuxilios - r.liquido;
+  const salarioLiquido = r.liquido - r.totalAuxilios;
+  const menos = { sinal: "− " };
+
+  const bruto = bloco("Remuneração bruta", r.brutoAposTeto, [
+    linha("Vencimento-base", r.vencimentoBase),
+    linha("GAJ (100%)", r.gaj),
+    linha("APJ (100%)", r.apj),
+    linha(`Triênios (${porcento(Math.round(r.percTrienio * 100))})`, r.valorTrienio),
+    linha(`Adicional de Qualificação (${porcento(entrada.percentualAQ)})`, r.adicionalQualificacao),
+    linha("Cargo em comissão ou função", r.valorChefia),
+    linha("Gratificação extra", entrada.gratificacoesExtras),
+    linha("Abate-teto", r.abateTeto, {
+      ...menos,
+      classe: "negativo",
+      nota: `Total sem o corte: ${formatarMoeda(r.salarioBrutoRemuneratorio)}. O teto é o subsídio de desembargador e não inclui os auxílios.`
+    })
+  ]);
+
+  const saidas = bloco("Descontos", descontos, [
+    linha("Rioprevidência (14%)", r.rjprevObrigatoria, {
+      ...menos,
+      nota: r.valorChefia + entrada.gratificacoesExtras > 0 ? "Só sobre a remuneração do cargo efetivo." : ""
+    }),
+    linha(`RJPREV (${porcento(entrada.percentualPrevComp)})`, r.rjprevComplementar, {
+      ...menos,
+      nota: "Só sobre o que passa do teto do INSS."
+    }),
+    linha("Imposto de Renda", r.ir, {
+      ...menos,
+      nota: `Base de cálculo: ${formatarMoeda(r.baseIR)}${r.deducaoDep > 0 ? `, com ${formatarMoeda(r.deducaoDep)} de dedução por dependentes` : ""}.`
+    }),
+    linha("Pensão alimentícia", r.pensao, {
+      ...menos,
+      nota: `${porcento(entrada.percentualPensao)} sobre o ${entrada.basePensaoTipo === "liquido" ? "líquido, após previdência obrigatória e IR" : "bruto"} (${formatarMoeda(r.basePensao)}).`
+    }),
+    linha("Outros descontos", entrada.outros, menos)
+  ], { sinal: "− ", classe: "bloco-descontos" });
+
+  const auxilios = bloco("Auxílios (isentos)", r.totalAuxilios, [
+    linha("Alimentação", AUX_ALIMENTACAO),
+    linha("Transporte", AUX_TRANSPORTE),
+    linha("Creche", r.valorCrecheTotal),
+    linha("Gratificação de locomoção (OJA)", r.valorOjaIndenizatorio)
+  ], { sinal: "+ ", classe: "bloco-auxilios" });
+
+  return `
+    <div class="destaque">
+      <h2>Líquido estimado por mês</h2>
+      <p class="destaque-valor">${formatarMoeda(r.liquido)}</p>
+      <p class="destaque-cargo">${cargo}, padrão ${padrao}</p>
+      <div class="barra-composicao" aria-hidden="true">
+        <span class="cor-salario" style="flex-grow: ${Math.max(0, salarioLiquido)}"></span>
+        <span class="cor-auxilios" style="flex-grow: ${r.totalAuxilios}"></span>
+        <span class="cor-descontos" style="flex-grow: ${descontos}"></span>
+      </div>
+      <ul class="legenda">
+        <li><span class="cor-salario"></span>Salário após descontos <strong>${formatarMoeda(salarioLiquido)}</strong></li>
+        <li><span class="cor-auxilios"></span>Auxílios <strong>${formatarMoeda(r.totalAuxilios)}</strong></li>
+        <li><span class="cor-descontos"></span>Descontos <strong>${formatarMoeda(descontos)}</strong></li>
+      </ul>
+    </div>
+    <div class="blocos">${bruto}<div>${saidas}${auxilios}</div></div>`;
+}
+
 function calcular() {
   const entrada = lerFormulario();
   const r = calcularRemuneracao(entrada);
@@ -67,58 +167,60 @@ function calcular() {
   document.getElementById("avisoPrevComp").hidden =
     !(entrada.regime === "pos2013" && entrada.percentualPrevComp > 0 && r.rjprevComplementar === 0);
 
-  // Demonstrativo completo
-  document.getElementById("resultado").innerHTML = `
-    <h3>Demonstrativo de Remuneração Estimada (TJRJ)</h3>
-    <hr>
-    
-    <strong>Vantagens e Adicionais do Cargo:</strong><br>
-    Vencimento-Base: ${formatarMoeda(r.vencimentoBase)}<br>
-    GAJ (100%): ${formatarMoeda(r.gaj)}<br>
-    APJ (100%): ${formatarMoeda(r.apj)}<br>
-    Triênio (${(r.percTrienio * 100).toFixed(0)}%): ${formatarMoeda(r.valorTrienio)}<br>
-    Adicional de Qualificação (AQ): ${formatarMoeda(r.adicionalQualificacao)}<br>
-    ${r.valorChefia > 0 ? `Cargo em Comissão / Função de Chefia: <strong>+${formatarMoeda(r.valorChefia)}</strong><br>` : ""}
-    ${entrada.gratificacoesExtras > 0 ? `Gratificações Extras: ${formatarMoeda(entrada.gratificacoesExtras)}<br>` : ""}
-    <strong>Salário Bruto Remuneratório:</strong> ${formatarMoeda(r.salarioBrutoRemuneratorio)}<br>
-    ${r.abateTeto > 0 ? `
-    Abate-teto: <span class="text-desconto">-${formatarMoeda(r.abateTeto)}</span><br>
-    <strong>Bruto limitado ao teto:</strong> ${formatarMoeda(r.brutoAposTeto)}<br>
-    <small style="color: var(--text-muted); display: block;">*Teto do Judiciário estadual: subsídio de desembargador. Não inclui os auxílios.</small>
-    ` : ""}<br>
+  // A base da pensão só interessa a quem informou pensão
+  document.getElementById("campoBasePensao").hidden = entrada.percentualPensao === 0;
 
-    <strong>Previdência Social (Obrigatória):</strong><br>
-    <small style="color: var(--text-muted); display: block; margin-bottom: 4px;">*Calculada sobre o cargo efetivo (${formatarMoeda(r.basePrevidenciariaEfetiva)}), excluindo chefias transitórias.</small>
-    Previdência Obrigatória (RIOPREV 14%): <span class="text-desconto">-${formatarMoeda(r.rjprevObrigatoria)}</span><br><br>
+  // Mostra quantas opções estão em uso, mesmo com o painel recolhido
+  const emUso = [entrada.qtdFilhosCreche, entrada.dependentes, entrada.percentualPensao,
+    entrada.outros, entrada.gratificacoesExtras].filter(valor => valor > 0).length;
+  const contador = document.getElementById("contadorOpcoes");
+  contador.hidden = emUso === 0;
+  contador.textContent = `${emUso} em uso`;
 
-    ${entrada.regime === "pos2013" && r.rjprevComplementar > 0 ? `
-    <strong>Previdência Complementar (Opcional):</strong><br>
-    Previdência Complementar (RJPREV ${entrada.percentualPrevComp.toLocaleString("pt-BR")}%): <span class="text-desconto">-${formatarMoeda(r.rjprevComplementar)}</span><br><br>
-    ` : ""}
+  document.getElementById("demonstrativo").innerHTML = montarDemonstrativo(entrada, r);
+  document.getElementById("avisoCompartilhar").textContent = "";
+}
 
-    <strong>Imposto de Renda (IRPF 2026):</strong><br>
-    Deduções de Dependentes informadas: +${formatarMoeda(r.deducaoDep)}<br>
-    Base de Cálculo do IR: ${formatarMoeda(r.baseIR)}<br>
-    Desc. IR na Fonte (IRPF): <span class="text-desconto">-${formatarMoeda(r.ir)}</span><br><br>
+function montarResumo() {
+  const r = calcularRemuneracao(lerFormulario());
+  const { cargo, padrao, trienios } = descreverServidor();
+  const descontos = r.brutoAposTeto + r.totalAuxilios - r.liquido;
 
-    <strong>Outros Descontos e Retenções:</strong><br>
-    Pensão Alimentícia: <span class="text-desconto">-${formatarMoeda(r.pensao)}</span><br>
-    ${r.pensao > 0 ? `<small style="color: var(--text-muted); display: block; margin-bottom: 4px;">*${entrada.percentualPensao.toLocaleString("pt-BR")}% sobre o ${entrada.basePensaoTipo === "liquido" ? "líquido, após previdência obrigatória e IR" : "bruto"} (${formatarMoeda(r.basePensao)}), sem os auxílios.</small>` : ""}
-    Outros Descontos: <span class="text-desconto">-${formatarMoeda(entrada.outros)}</span><br><br>
+  return [
+    "*Simulação de remuneração TJRJ 2026*",
+    `${cargo}, padrão ${padrao}`,
+    trienios.startsWith("Nenhum") ? "Sem triênios" : trienios.replace("Triênio", "triênio").replace(" - Máximo", ""),
+    "",
+    `Bruto: ${formatarMoeda(r.brutoAposTeto)}`,
+    `Descontos: ${formatarMoeda(descontos)}`,
+    `Auxílios: ${formatarMoeda(r.totalAuxilios)}`,
+    `*Líquido estimado: ${formatarMoeda(r.liquido)}*`,
+    "",
+    "Valores estimados. Faça a sua simulação:",
+    ENDERECO
+  ].join("\n").replace(/\u00a0/g, " ");
+}
 
-    <strong>Benefícios e Auxílios Ganhos (Isentos):</strong><br>
-    Auxílio Alimentação: ${formatarMoeda(AUX_ALIMENTACAO)}<br>
-    Auxílio Transporte: ${formatarMoeda(AUX_TRANSPORTE)}<br>
-    Auxílio Creche: ${formatarMoeda(r.valorCrecheTotal)}<br>
-    ${entrada.cargo === "analista_oja" ? `Gratificação de Locomoção (OJA): ${formatarMoeda(GRATIFICACAO_LOCALIZACAO_OJA)}<br>` : ""}
-    Total em Auxílios Indenizados: +${formatarMoeda(r.totalAuxilios)}<br><br>
+// No celular abre o menu de compartilhar (WhatsApp etc.); no computador copia o texto
+async function compartilhar() {
+  const texto = montarResumo();
+  const aviso = document.getElementById("avisoCompartilhar");
 
-    <div style="background-color: #1e3a8a; color: white; padding: 10px; border-radius: 8px; margin-bottom: 12px; font-weight: bold;">
-      Salário Bruto + Benefícios: ${formatarMoeda(r.brutoComAuxilios)}
-    </div>
+  if (navigator.share) {
+    try {
+      await navigator.share({ text: texto });
+      return;
+    } catch (erro) {
+      if (erro.name === "AbortError") return; // a pessoa fechou o menu
+    }
+  }
 
-    <strong>Salário Líquido Final:</strong> <span class="text-liquido" style="color: #10b981; font-weight: bold; font-size: 1.2em;">${formatarMoeda(r.liquido)}</span>
-  `;
+  try {
+    await navigator.clipboard.writeText(texto);
+    aviso.textContent = "Resumo copiado. Agora é só colar na conversa.";
+  } catch {
+    aviso.textContent = "Não foi possível compartilhar neste navegador.";
+  }
 }
 
 // O navegador pode bloquear o armazenamento (ex.: aba anônima); nesse caso o aviso só reaparece
@@ -140,6 +242,7 @@ function registrarAceite() {
 
 document.addEventListener("DOMContentLoaded", () => {
   alternarRegimePrevidencia();
+  document.getElementById("btnCompartilhar").addEventListener("click", compartilhar);
 
   const modal = document.getElementById("disclaimerModal");
   const btnAceitar = document.getElementById("btnAceitarDisclaimer");

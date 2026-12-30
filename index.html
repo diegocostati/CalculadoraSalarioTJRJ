@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <title>Calculadora Remuneração TJRJ 2026</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="style.css?v=1.3-2">
+  <meta name="description" content="Simule a remuneração bruta e líquida de Técnico e Analista Judiciário do TJRJ em 2026.">
+  <link rel="stylesheet" href="style.css?v=1.3-3">
 </head>
 <body>
 
@@ -21,7 +22,7 @@
           <li><strong>Pensão Alimentícia:</strong> Sobre o bruto ou o líquido.</li>
           <li><strong>RJPREV:</strong> Alíquotas do plano (5,5% a 8,5%).</li>
           <li><strong>Auxílio-Creche:</strong> Teto de R$ 1.843,13 por dependente.</li>
-          <li><strong>Líquido sempre visível no topo:</strong> Toque nele para ver o demonstrativo.</li>
+            <li><strong>Novo visual:</strong> Demonstrativo mais claro, líquido fixo no topo e botão para compartilhar.</li>
         </ul>
       </div>
 
@@ -44,50 +45,47 @@
 
   <main class="container">
 
-    <section class="hero">
-      <p class="tag">CalcRemTJRJ v1.3</p>
-      <h1>Calculadora de Remuneração (TJRJ)</h1>
-      <p class="subtitle">
-        Ferramenta para simulação da remuneração Bruta e Líquida dos cargos de Técnico Judiciário e Analista Judiciário do Tribunal de Justiça do Estado do Rio de Janeiro.
-      </p>
-    </section>
+    <header class="hero">
+      <h1>Calculadora de Remuneração do TJRJ <span class="tag">v1.3</span></h1>
+      <p class="subtitle">Bruto e líquido de Técnico e Analista Judiciário em 2026.</p>
+    </header>
 
     <section class="card">
-      <h2>Dados do Cargo e Triênios</h2>
+      <h2>Cargo e carreira</h2>
       <div class="grid">
-        <label>
-          Cargo Ocupado
+        <label class="campo-largo">
+          Cargo
           <select id="cargo" onchange="calcular()">
             <option value="tecnico" selected>Técnico Judiciário</option>
             <option value="analista">Analista Judiciário</option>
-            <option value="analista_oja">Analista Judiciário - Oficial de Justiça (OJA)</option>
+            <option value="analista_oja">Analista - Oficial de Justiça (OJA)</option>
           </select>
         </label>
 
         <label>
-          Classe/Padrão [Tempo no Cargo]
+          Padrão (tempo no cargo)
           <select id="padrao" onchange="calcular()">
-            <option value="1" selected>(A1 - Inicial) [até 3 anos]</option>
-            <option value="2">(Classe A2) [+3 anos]</option>
-            <option value="3">(Classe A3) [+4 anos]</option>
-            <option value="4">(Classe A4) [+5 anos]</option>
-            <option value="5">(Classe B5) [+6 anos]</option>
-            <option value="6">(Classe B6) [+7 anos]</option>
-            <option value="7">(Classe B7) [+8 anos]</option>
-            <option value="8">(Classe B8) [+9 anos]</option>
-            <option value="9">(Classe C9) [+10 anos]</option>
-            <option value="10">(Classe C10) [+11 anos]</option>
-            <option value="11">(Classe C11) [+12 anos]</option>
-            <option value="12">(Classe C12) [+13 anos]</option>
-            <option value="13">(Classe D13) [+14 anos]</option>
-            <option value="14">(Classe D14) [+15 anos]</option>
-            <option value="15">(Classe D15) [+16 anos]</option>
-            <option value="16">(D16 - Final) [+17 anos]</option>
+            <option value="1" selected>A1 (inicial, até 3 anos)</option>
+            <option value="2">A2 (mais de 3 anos)</option>
+            <option value="3">A3 (mais de 4 anos)</option>
+            <option value="4">A4 (mais de 5 anos)</option>
+            <option value="5">B5 (mais de 6 anos)</option>
+            <option value="6">B6 (mais de 7 anos)</option>
+            <option value="7">B7 (mais de 8 anos)</option>
+            <option value="8">B8 (mais de 9 anos)</option>
+            <option value="9">C9 (mais de 10 anos)</option>
+            <option value="10">C10 (mais de 11 anos)</option>
+            <option value="11">C11 (mais de 12 anos)</option>
+            <option value="12">C12 (mais de 13 anos)</option>
+            <option value="13">D13 (mais de 14 anos)</option>
+            <option value="14">D14 (mais de 15 anos)</option>
+            <option value="15">D15 (mais de 16 anos)</option>
+            <option value="16">D16 (final, mais de 17 anos)</option>
           </select>
         </label>
 
         <label>
-          Qtd. Triênios (Tempo de Serviço)
+          Triênios (tempo de serviço)
           <select id="trieniosQuantidade" onchange="calcular()">
             <option value="0" selected>Nenhum (0%)</option>
             <option value="1">1 Triênio (10%)</option>
@@ -103,25 +101,20 @@
             <option value="11">11 Triênios (60% - Máximo)</option>
           </select>
         </label>
-      </div>
-    </section>
 
-    <section class="card">
-      <h2>AQ, Cargo de Chefia e Previdência</h2>
-      <div class="grid">
         <label>
           Adicional de Qualificação (AQ)
           <select id="adicionalQualificacao" onchange="calcular()">
-            <option value="0" selected>Sem Adicional (0%)</option>
+            <option value="0" selected>Sem adicional (0%)</option>
             <option value="7.5">Graduação (+7,5%)</option>
-            <option value="10">Especialização / Pós (+10%)</option>
+            <option value="10">Especialização (+10%)</option>
             <option value="12.5">Mestrado (+12,5%)</option>
             <option value="15">Doutorado (+15%)</option>
           </select>
         </label>
 
         <label>
-          Cargo em Comissão / Chefia (TJRJ)
+          Cargo em comissão ou função
           <select id="cargoChefia" onchange="calcular()">
             <option value="nenhum" selected>Nenhum (R$ 0,00)</option>
             <optgroup label="Funções Gratificadas (CAI / DAI)">
@@ -144,62 +137,23 @@
             </optgroup>
           </select>
         </label>
-
-        <label>
-          Ingresso (Regime Previdenciário)
-          <select id="regimePrevidencia" onchange="alternarRegimePrevidencia()">
-            <option value="pos2013" selected>Após 04/09/2013 (Com Teto)</option>
-            <option value="pre2013">Antes de 04/09/2013 (Sem Teto)</option>
-          </select>
-        </label>
       </div>
     </section>
 
     <section class="card">
-      <h2>Dependentes, Deduções e Gratificações Extras</h2>
+      <h2>Previdência</h2>
       <div class="grid">
         <label>
-          Filhos/Dependentes para Auxílio-Creche
-          <select id="filhosCreche" onchange="calcular()">
-            <option value="0" selected>Nenhum</option>
-            <option value="1">1 Dependente (R$ 1.843,13)</option>
-            <option value="2">2 Dependentes (R$ 3.686,26)</option>
-            <option value="3">3 Dependentes (R$ 5.529,39)</option>
-            <option value="4">4 Dependentes (R$ 7.372,52)</option>
+          Ingresso no serviço público
+          <select id="regimePrevidencia" onchange="alternarRegimePrevidencia()">
+            <option value="pos2013" selected>Após 04/09/2013 (com teto)</option>
+            <option value="pre2013">Antes de 04/09/2013 (sem teto)</option>
           </select>
-        </label>
-
-        <label>
-          Dependentes (Dedução IR)
-          <input type="number" id="dependentes" value="0" min="0" oninput="calcular()">
-        </label>
-
-        <label>
-          Pensão Alimentícia (%)
-          <input type="number" id="pensao" value="0" min="0" max="100" step="1" oninput="calcular()">
-        </label>
-
-        <label>
-          Pensão incide sobre (conforme decisão judicial)
-          <select id="basePensao" onchange="calcular()">
-            <option value="bruto" selected>Bruto</option>
-            <option value="liquido">Líquido (após previdência e IR)</option>
-          </select>
-        </label>
-
-        <label>
-          Outros Descontos (Valor Fixo R$)
-          <input type="number" id="outros" value="0" min="0" step="1" oninput="calcular()">
-        </label>
-
-        <label>
-          Gratificação Extra (Valor Fixo R$)
-          <input type="number" id="gratificacoesExtras" value="0" min="0" step="100" oninput="calcular()">
         </label>
 
         <div id="blocoPrevComp">
           <label>
-            Previdência Complementar (RJPREV)
+            Previdência complementar (RJPREV)
             <select id="prevComp" onchange="calcular()">
               <option value="0" selected>Não aderir (0%)</option>
               <option value="5.5">5,5%</option>
@@ -211,11 +165,61 @@
           <p id="avisoPrevComp" class="aviso-campo" hidden>Sem desconto: a remuneração do cargo efetivo não passa do teto do INSS (R$ 8.475,55).</p>
         </div>
       </div>
-      <button type="button" onclick="calcular()">Calcular Remuneração TJRJ</button>
     </section>
 
-    <section class="result-card" id="resultado">
-      <p>Modifique as opções do formulário para ver o resultado do cálculo automaticamente.</p>
+    <details class="card mais-opcoes" id="maisOpcoes">
+      <summary>
+        <span class="mais-titulo">Mais opções <span id="contadorOpcoes" class="contador" hidden></span></span>
+        <span class="mais-descricao">Creche, dependentes, pensão e outros valores</span>
+      </summary>
+      <div class="grid">
+        <label>
+          Dependentes para auxílio-creche
+          <select id="filhosCreche" onchange="calcular()">
+            <option value="0" selected>Nenhum</option>
+            <option value="1">1 dependente (R$ 1.843,13)</option>
+            <option value="2">2 dependentes (R$ 3.686,26)</option>
+            <option value="3">3 dependentes (R$ 5.529,39)</option>
+            <option value="4">4 dependentes (R$ 7.372,52)</option>
+          </select>
+        </label>
+
+        <label>
+          Dependentes para dedução do IR
+          <input type="number" id="dependentes" placeholder="0" min="0" inputmode="numeric" oninput="calcular()">
+        </label>
+
+        <label>
+          Pensão alimentícia (%)
+          <input type="number" id="pensao" placeholder="0" min="0" max="100" step="any" inputmode="decimal" oninput="calcular()">
+        </label>
+
+        <label id="campoBasePensao" hidden>
+          Pensão incide sobre (ver decisão judicial)
+          <select id="basePensao" onchange="calcular()">
+            <option value="bruto" selected>Bruto</option>
+            <option value="liquido">Líquido (após previdência e IR)</option>
+          </select>
+        </label>
+
+        <label>
+          Outros descontos (R$)
+          <input type="number" id="outros" placeholder="0,00" min="0" step="any" inputmode="decimal" oninput="calcular()">
+        </label>
+
+        <label>
+          Gratificação extra (R$)
+          <input type="number" id="gratificacoesExtras" placeholder="0,00" min="0" step="any" inputmode="decimal" oninput="calcular()">
+        </label>
+      </div>
+    </details>
+
+    <a href="#resultado" class="botao botao-principal">Ver demonstrativo</a>
+
+    <section class="resultado" id="resultado" aria-label="Demonstrativo da remuneração estimada">
+      <div id="demonstrativo"></div>
+      <button type="button" id="btnCompartilhar" class="botao botao-secundario">Compartilhar resumo</button>
+      <p id="avisoCompartilhar" class="aviso-campo" aria-live="polite"></p>
     </section>
 
     <footer class="rodape">
@@ -224,7 +228,7 @@
 
   </main>
 
-  <script src="calculo.js?v=1.3-2"></script>
-  <script src="script.js?v=1.3-2"></script>
+  <script src="calculo.js?v=1.3-3"></script>
+  <script src="script.js?v=1.3-3"></script>
 </body>
 </html>
