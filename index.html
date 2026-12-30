@@ -4,21 +4,23 @@
   <meta charset="UTF-8">
   <title>Calculadora Remuneração TJRJ 2026</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=1.3">
 </head>
 <body>
 
-  <div id="disclaimerModal" class="modal-overlay">
+  <div id="disclaimerModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="tituloAviso" hidden>
     <div class="modal-card">
       <div class="modal-icon">⚠️</div>
-      <h2>Calculadora TJRJ — Versão 1.2</h2>
-      <p>Simulador atualizado em 04/09/2026 com novas regras remuneratórias e parâmetros oficiais do PJERJ para 2026:</p>
+      <h2 id="tituloAviso">Calculadora TJRJ — Versão 1.3</h2>
+      <p>Simulador atualizado em 30/12/2026. O que mudou nesta versão:</p>
       
       <div class="modal-novidades-box">
         <ul>
-          <li><strong>Cargos em Comissão e Funções de Chefia:</strong> Inclusão da tabela de cargos em comissão e funções gratificadas (CAI, DAI, DAS e DG/CG).</li>
-          <li><strong>Previdência Complementar (RJPREV):</strong> Parametrizado com o % incidindo corretamente sobre a parcela [(Remuneração fixa do cargo efetivo) - (Teto do RGPS)].</li>
-          <li><strong>Auxílios Prontos para Reajuste:</strong> As constantes de Aux. Alimentação e Transporte estão implementadas no código, tornando fácil sua atualização após confirmação futura do reajuste em folha.</li>
+          <li><strong>Imposto de Renda corrigido:</strong> O redutor de 2026 (Lei nº 15.270/2025) agora considera o rendimento bruto tributável. Em alguns casos, o líquido exibido ficou menor que na versão anterior.</li>
+          <li><strong>Teto constitucional:</strong> A remuneração, sem os auxílios, agora é limitada ao subsídio de desembargador (R$ 41.845,49).</li>
+          <li><strong>Pensão Alimentícia:</strong> Agora é possível escolher se o percentual incide sobre o bruto ou o líquido.</li>
+          <li><strong>Auxílio-Creche:</strong> Valores do menu atualizados para o teto de R$ 1.843,13 por dependente.</li>
+          <li><strong>Líquido sempre visível:</strong> O resultado agora acompanha a tela no topo. Toque nele para ver o demonstrativo.</li>
         </ul>
       </div>
 
@@ -34,10 +36,15 @@
     </div>
   </div>
 
+  <a href="#resultado" class="barra-resultado">
+    <span class="barra-item">Líquido estimado <strong id="barraLiquido" class="barra-liquido">—</strong></span>
+    <span class="barra-item barra-item-bruto">Bruto + auxílios <strong id="barraBruto">—</strong></span>
+  </a>
+
   <main class="container">
 
     <section class="hero">
-      <p class="tag">CalcRemTJRJ v1.2</p>
+      <p class="tag">CalcRemTJRJ v1.3</p>
       <h1>Calculadora de Remuneração (TJRJ)</h1>
       <p class="subtitle">
         Ferramenta para simulação da remuneração Bruta e Líquida dos cargos de Técnico Judiciário e Analista Judiciário do Tribunal de Justiça do Estado do Rio de Janeiro.
@@ -154,10 +161,10 @@
           Filhos/Dependentes para Auxílio-Creche
           <select id="filhosCreche" onchange="calcular()">
             <option value="0" selected>Nenhum</option>
-            <option value="1">1 Dependente (R$ 1.765,59)</option>
-            <option value="2">2 Dependentes (R$ 3.531,18)</option>
-            <option value="3">3 Dependentes (R$ 5.296,77)</option>
-            <option value="4">4 Dependentes (R$ 7.062,36)</option>
+            <option value="1">1 Dependente (R$ 1.843,13)</option>
+            <option value="2">2 Dependentes (R$ 3.686,26)</option>
+            <option value="3">3 Dependentes (R$ 5.529,39)</option>
+            <option value="4">4 Dependentes (R$ 7.372,52)</option>
           </select>
         </label>
 
@@ -169,6 +176,14 @@
         <label>
           Pensão Alimentícia (%)
           <input type="number" id="pensao" value="0" min="0" max="100" step="1" oninput="calcular()">
+        </label>
+
+        <label>
+          Pensão incide sobre (conforme decisão judicial)
+          <select id="basePensao" onchange="calcular()">
+            <option value="bruto" selected>Bruto</option>
+            <option value="liquido">Líquido (após previdência e IR)</option>
+          </select>
         </label>
 
         <label>
@@ -195,8 +210,13 @@
       <p>Modifique as opções do formulário para ver o resultado do cálculo automaticamente.</p>
     </section>
 
+    <footer class="rodape">
+      Ferramenta independente de <strong>estimativas</strong>, sem vínculo com o TJRJ e sem fins comerciais. Desenvolvida por Diego Costa dos Santos, <a href="https://www.instagram.com/aprovadostjrjti25/" target="_blank" rel="noopener noreferrer" class="link-comissao">@aprovadostjrjti25</a>.
+    </footer>
+
   </main>
 
-  <script src="script.js"></script>
+  <script src="calculo.js?v=1.3"></script>
+  <script src="script.js?v=1.3"></script>
 </body>
 </html>
