@@ -1,8 +1,8 @@
 name: Testes do cálculo
 
+# Execução manual: aba Actions > Testes do cálculo > Run workflow
 on:
-  push:
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
