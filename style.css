@@ -184,6 +184,31 @@ input:disabled, select:disabled {
   color: var(--text-muted);
 }
 
+/* AQ ainda não aprovado */
+.aviso-hipotese {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid #fcd34d;
+  border-radius: 10px;
+  background-color: rgba(252, 211, 77, 0.1);
+  color: #fde68a;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.selo-hipotese {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background-color: #fcd34d;
+  color: #1c1917;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.5;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
 /* ==========================================================================
    4. MAIS OPÇÕES
    ========================================================================== */

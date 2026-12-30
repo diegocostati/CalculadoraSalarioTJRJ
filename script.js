@@ -46,6 +46,8 @@ function lerFormulario() {
     regime: valor("regimePrevidencia"),
     qtdTrienios: parseInt(valor("trieniosQuantidade")),
     percentualAQ: parseFloat(valor("adicionalQualificacao")),
+    // Preenchido só nas opções de AQ ainda não aprovadas (atributo data-hipotese no menu)
+    hipoteseAQ: document.getElementById("adicionalQualificacao").selectedOptions[0].dataset.hipotese || "",
     cargoChefia: valor("cargoChefia"),
     qtdFilhosCreche: parseInt(valor("filhosCreche")) || 0,
     dependentes: Math.floor(lerNumero("dependentes")),
@@ -68,6 +70,8 @@ function descreverServidor() {
     padrao: texto("padrao").split(" (")[0]
   };
 }
+
+const SELO_HIPOTESE = '<span class="selo-hipotese">Hipótese</span>';
 
 // Monta uma linha do demonstrativo; linhas com valor zero não aparecem
 function linha(nome, valor, { sinal = "", nota = "", classe = "" } = {}) {
@@ -99,7 +103,9 @@ function montarDemonstrativo(entrada, r) {
     linha("GAJ (100%)", r.gaj),
     linha("APJ (100%)", r.apj),
     linha(`Triênios (${porcento(Math.round(r.percTrienio * 100))})`, r.valorTrienio),
-    linha(`Adicional de Qualificação (${porcento(entrada.percentualAQ)})`, r.adicionalQualificacao),
+    linha(`Adicional de Qualificação (${porcento(entrada.percentualAQ)}) ${entrada.hipoteseAQ ? SELO_HIPOTESE : ""}`, r.adicionalQualificacao, {
+      nota: entrada.hipoteseAQ ? `${entrada.hipoteseAQ}, regra ainda não aprovada.` : ""
+    }),
     linha("Cargo em comissão ou função", r.valorChefia),
     linha("Gratificação extra", entrada.gratificacoesExtras),
     linha("Abate-teto", r.abateTeto, {
@@ -138,7 +144,7 @@ function montarDemonstrativo(entrada, r) {
 
   return `
     <div class="destaque">
-      <h2>Líquido estimado por mês</h2>
+      <h2>Líquido estimado por mês ${entrada.hipoteseAQ ? SELO_HIPOTESE : ""}</h2>
       <p class="destaque-valor">${formatarMoeda(r.liquido)}</p>
       <p class="destaque-cargo">${cargo}, padrão ${padrao}</p>
       <div class="barra-composicao" aria-hidden="true">
@@ -162,6 +168,10 @@ function calcular() {
   // Barra fixa no topo
   document.getElementById("barraLiquido").textContent = formatarMoeda(r.liquido);
   document.getElementById("barraBruto").textContent = formatarMoeda(r.brutoComAuxilios);
+
+  // Deixa claro quando o AQ escolhido ainda é só uma hipótese
+  document.getElementById("avisoHipotese").hidden = !entrada.hipoteseAQ;
+  document.getElementById("barraHipotese").hidden = !entrada.hipoteseAQ;
 
   // Avisa quando a alíquota escolhida não gera desconto por falta de valor acima do teto
   document.getElementById("avisoPrevComp").hidden =
@@ -191,12 +201,13 @@ function dadosDoResumo() {
   const detalhes = [
     entrada.qtdTrienios > 0 ? `${entrada.qtdTrienios} ${entrada.qtdTrienios === 1 ? "triênio" : "triênios"}` : "Sem triênios"
   ];
-  if (entrada.percentualAQ > 0) detalhes.push(textoAQ.split(" (")[0]);
+  if (entrada.percentualAQ > 0) detalhes.push(entrada.hipoteseAQ || textoAQ.split(" (")[0]);
   if (r.valorChefia > 0) detalhes.push(entrada.cargoChefia === "dgcg" ? "DG/CG" : entrada.cargoChefia.toUpperCase());
 
   return {
     cargo: `${cargo}, padrão ${padrao}`,
     detalhes: detalhes.join(" · "),
+    hipotese: entrada.hipoteseAQ ? `Simulação hipotética: AQ de ${entrada.percentualAQ}% ainda não aprovado` : "",
     bruto: r.brutoAposTeto,
     descontos: r.brutoAposTeto + r.totalAuxilios - r.liquido,
     auxilios: r.totalAuxilios,
@@ -210,6 +221,7 @@ function montarTexto(d) {
     "*Simulação de remuneração TJRJ 2026*",
     d.cargo,
     `*Líquido estimado: ${formatarMoeda(d.liquido)}*`,
+    ...(d.hipotese ? [`⚠️ *${d.hipotese}*`] : []),
     "",
     `Faça a sua simulação: ${ENDERECO}`,
     "",
@@ -247,7 +259,13 @@ function desenharImagem(d) {
   texto(d.cargo, margem, 212, 52, "#f8fafc", { peso: 700 });
   texto(d.detalhes, margem, 270, 36, "#cbd5e1");
 
-  texto("Líquido estimado por mês", margem, 398, 38, "#cbd5e1");
+  if (d.hipotese) {
+    c.fillStyle = "#fcd34d";
+    c.fillRect(0, 290, tela.width, 56);
+    texto(d.hipotese, margem, 329, 32, "#1c1917", { peso: 700 });
+  }
+
+  texto("Líquido estimado por mês", margem, 404, 36, "#cbd5e1");
   texto(formatarMoeda(d.liquido), margem, 516, 118, "#34d399", { peso: 800 });
 
   // Barra: para onde vai o dinheiro

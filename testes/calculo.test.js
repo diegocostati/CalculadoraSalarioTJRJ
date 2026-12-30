@@ -99,6 +99,16 @@ test("RJPREV: cada alíquota do plano no Analista A1, e zero abaixo do teto do I
   }
 });
 
+test("AQ hipotético (20% e 30%) incide sobre vencimento, GAJ e APJ e está marcado como hipótese", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  for (const [percentual, liquido] of [[20, 12935.00], [30, 13613.88]]) {
+    const r = calcularRemuneracao({ cargo: "analista", padrao: 1, percentualAQ: percentual });
+    conferir(r.adicionalQualificacao, 9363.84 * percentual / 100);
+    conferir(r.liquido, liquido);
+    assert.match(html, new RegExp(`value="${percentual}" data-hipotese="[^"]+">Hipótese:`));
+  }
+});
+
 test("Valores escritos nos menus são iguais aos usados no cálculo", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   const emReais = v => v.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+,)/g, ".");

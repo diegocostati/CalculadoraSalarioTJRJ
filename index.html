@@ -5,7 +5,7 @@
   <title>Calculadora Remuneração TJRJ 2026</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Simule a remuneração bruta e líquida de Técnico e Analista Judiciário do TJRJ em 2026.">
-  <link rel="stylesheet" href="style.css?v=1.3-4">
+  <link rel="stylesheet" href="style.css?v=1.3-5">
 </head>
 <body>
 
@@ -39,7 +39,7 @@
   </div>
 
   <a href="#resultado" class="barra-resultado">
-    <span class="barra-item">Líquido estimado <strong id="barraLiquido" class="barra-liquido">—</strong></span>
+    <span class="barra-item"><span>Líquido estimado <span id="barraHipotese" class="selo-hipotese" hidden>Hipótese</span></span> <strong id="barraLiquido" class="barra-liquido">—</strong></span>
     <span class="barra-item barra-item-bruto">Bruto + auxílios <strong id="barraBruto">—</strong></span>
   </a>
 
@@ -102,16 +102,23 @@
           </select>
         </label>
 
-        <label>
-          Adicional de Qualificação (AQ)
-          <select id="adicionalQualificacao" onchange="calcular()">
-            <option value="0" selected>Sem adicional (0%)</option>
-            <option value="7.5">Graduação (+7,5%)</option>
-            <option value="10">Especialização (+10%)</option>
-            <option value="12.5">Mestrado (+12,5%)</option>
-            <option value="15">Doutorado (+15%)</option>
-          </select>
-        </label>
+        <div>
+          <label>
+            Adicional de Qualificação (AQ)
+            <select id="adicionalQualificacao" onchange="calcular()">
+              <option value="0" selected>Sem adicional (0%)</option>
+              <option value="7.5">Graduação (+7,5%)</option>
+              <option value="10">Especialização (+10%)</option>
+              <option value="12.5">Mestrado (+12,5%)</option>
+              <option value="15">Doutorado (+15%)</option>
+              <optgroup label="HIPÓTESE, AINDA NÃO APROVADA">
+                <option value="20" data-hipotese="2 especializações">Hipótese: 2 pós (+20%)</option>
+                <option value="30" data-hipotese="3 especializações">Hipótese: 3 pós (+30%)</option>
+              </optgroup>
+            </select>
+          </label>
+          <p id="avisoHipotese" class="aviso-hipotese" role="status" hidden><strong>Simulação hipotética.</strong> O acúmulo de especializações no AQ ainda não foi aprovado no TJRJ. Hoje vale só uma, com 10%.</p>
+        </div>
 
         <label>
           Cargo em comissão ou função
@@ -231,7 +238,7 @@
 
   </main>
 
-  <script src="calculo.js?v=1.3-4"></script>
-  <script src="script.js?v=1.3-4"></script>
+  <script src="calculo.js?v=1.3-5"></script>
+  <script src="script.js?v=1.3-5"></script>
 </body>
 </html>
