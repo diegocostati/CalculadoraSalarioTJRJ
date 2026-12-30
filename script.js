@@ -6,6 +6,7 @@
 const VERSAO = "1.3";
 const CHAVE_AVISO = "calcTJRJ-aviso-aceito";
 const ENDERECO = "https://diegocostati.github.io/CalculadoraSalarioTJRJ/";
+const INSTAGRAM = "https://www.instagram.com/aprovadostjrjti25/";
 
 function formatarMoeda(valor) {
   return valor.toLocaleString("pt-BR", {
@@ -211,7 +212,9 @@ function montarTexto(d) {
     `*Líquido estimado: ${formatarMoeda(d.liquido)}*`,
     "",
     `Faça a sua simulação: ${ENDERECO}`,
-    "Comissão de Aprovados de TI no Instagram: @aprovadostjrjti25"
+    "",
+    "Comissão de Aprovados de TI no Instagram: @aprovadostjrjti25",
+    INSTAGRAM
   ].join("\n").replace(/\u00a0/g, " ");
 }
 
