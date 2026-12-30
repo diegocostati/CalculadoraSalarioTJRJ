@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const {
   calcularRemuneracao, calcularIR, obterPercentualTrienio,
-  tabelaChefiaTJRJ, TETO_AUX_CRECHE_INDIVIDUAL, TETO_CONSTITUCIONAL
+  tabelaChefiaTJRJ, TETO_AUX_CRECHE_INDIVIDUAL, TETO_CONSTITUCIONAL, TETO_INSS
 } = require("../calculo.js");
 
 const conferir = (obtido, esperado) => assert.equal(obtido.toFixed(2), esperado.toFixed(2));
@@ -92,6 +92,13 @@ test("RJPREV incide só sobre o que passa do teto, e só para quem entrou após 
   conferir(calcularRemuneracao({ ...base, regime: "pre2013" }).rjprevComplementar, 0);
 });
 
+test("RJPREV: cada alíquota do plano no Analista A1, e zero abaixo do teto do INSS", () => {
+  for (const [aliquota, desconto] of [[5.5, 48.86], [6.5, 57.74], [7.5, 66.62], [8.5, 75.50]]) {
+    conferir(calcularRemuneracao({ cargo: "analista", padrao: 1, percentualPrevComp: aliquota }).rjprevComplementar, desconto);
+    conferir(calcularRemuneracao({ cargo: "tecnico", padrao: 1, percentualPrevComp: aliquota }).rjprevComplementar, 0);
+  }
+});
+
 test("Valores escritos nos menus são iguais aos usados no cálculo", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   const emReais = v => v.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+,)/g, ".");
@@ -102,4 +109,5 @@ test("Valores escritos nos menus são iguais aos usados no cálculo", () => {
   for (let n = 1; n <= 4; n++) {
     assert.ok(html.includes(`(R$ ${emReais(n * TETO_AUX_CRECHE_INDIVIDUAL)})`), `creche ${n}`);
   }
+  assert.ok(html.includes(`teto do INSS (R$ ${emReais(TETO_INSS)})`), "teto do INSS no aviso");
 });

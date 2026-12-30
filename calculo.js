@@ -213,6 +213,6 @@ function calcularRemuneracao({
 if (typeof module !== "undefined") {
   module.exports = {
     calcularRemuneracao, calcularIR, obterPercentualTrienio,
-    tabelaChefiaTJRJ, TETO_AUX_CRECHE_INDIVIDUAL, TETO_CONSTITUCIONAL
+    tabelaChefiaTJRJ, TETO_AUX_CRECHE_INDIVIDUAL, TETO_CONSTITUCIONAL, TETO_INSS
   };
 }

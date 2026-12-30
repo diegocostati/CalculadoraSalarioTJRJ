@@ -50,7 +50,7 @@ function lerFormulario() {
     percentualPensao: lerNumero("pensao", 0, 100),
     basePensaoTipo: valor("basePensao"),
     outros: lerNumero("outros"),
-    percentualPrevComp: lerNumero("prevComp", 0, 8.5),
+    percentualPrevComp: parseFloat(valor("prevComp")) || 0,
     gratificacoesExtras: lerNumero("gratificacoesExtras")
   };
 }
@@ -62,6 +62,10 @@ function calcular() {
   // Barra fixa no topo
   document.getElementById("barraLiquido").textContent = formatarMoeda(r.liquido);
   document.getElementById("barraBruto").textContent = formatarMoeda(r.brutoComAuxilios);
+
+  // Avisa quando a alíquota escolhida não gera desconto por falta de valor acima do teto
+  document.getElementById("avisoPrevComp").hidden =
+    !(entrada.regime === "pos2013" && entrada.percentualPrevComp > 0 && r.rjprevComplementar === 0);
 
   // Demonstrativo completo
   document.getElementById("resultado").innerHTML = `
@@ -89,7 +93,7 @@ function calcular() {
 
     ${entrada.regime === "pos2013" && r.rjprevComplementar > 0 ? `
     <strong>Previdência Complementar (Opcional):</strong><br>
-    Previdência Complementar (RJPREV): <span class="text-desconto">-${formatarMoeda(r.rjprevComplementar)}</span><br><br>
+    Previdência Complementar (RJPREV ${entrada.percentualPrevComp.toLocaleString("pt-BR")}%): <span class="text-desconto">-${formatarMoeda(r.rjprevComplementar)}</span><br><br>
     ` : ""}
 
     <strong>Imposto de Renda (IRPF 2026):</strong><br>

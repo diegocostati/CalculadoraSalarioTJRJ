@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <title>Calculadora Remuneração TJRJ 2026</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="style.css?v=1.3">
+  <link rel="stylesheet" href="style.css?v=1.3-2">
 </head>
 <body>
 
@@ -16,11 +16,12 @@
       
       <div class="modal-novidades-box">
         <ul>
-          <li><strong>Imposto de Renda corrigido:</strong> O redutor de 2026 (Lei nº 15.270/2025) agora considera o rendimento bruto tributável. Em alguns casos, o líquido exibido ficou menor que na versão anterior.</li>
-          <li><strong>Teto constitucional:</strong> A remuneração, sem os auxílios, agora é limitada ao subsídio de desembargador (R$ 41.845,49).</li>
-          <li><strong>Pensão Alimentícia:</strong> Agora é possível escolher se o percentual incide sobre o bruto ou o líquido.</li>
-          <li><strong>Auxílio-Creche:</strong> Valores do menu atualizados para o teto de R$ 1.843,13 por dependente.</li>
-          <li><strong>Líquido sempre visível:</strong> O resultado agora acompanha a tela no topo. Toque nele para ver o demonstrativo.</li>
+          <li><strong>Imposto de Renda corrigido:</strong> O líquido pode aparecer menor que na versão anterior.</li>
+          <li><strong>Teto constitucional:</strong> Remuneração limitada a R$ 41.845,49, sem contar os auxílios.</li>
+          <li><strong>Pensão Alimentícia:</strong> Sobre o bruto ou o líquido.</li>
+          <li><strong>RJPREV:</strong> Alíquotas do plano (5,5% a 8,5%).</li>
+          <li><strong>Auxílio-Creche:</strong> Teto de R$ 1.843,13 por dependente.</li>
+          <li><strong>Líquido sempre visível no topo:</strong> Toque nele para ver o demonstrativo.</li>
         </ul>
       </div>
 
@@ -198,9 +199,16 @@
 
         <div id="blocoPrevComp">
           <label>
-            Previdência Comp. (RJPREV %)
-            <input type="number" id="prevComp" value="0" min="0" max="8.5" step="0.1" oninput="calcular()">
+            Previdência Complementar (RJPREV)
+            <select id="prevComp" onchange="calcular()">
+              <option value="0" selected>Não aderir (0%)</option>
+              <option value="5.5">5,5%</option>
+              <option value="6.5">6,5%</option>
+              <option value="7.5">7,5%</option>
+              <option value="8.5">8,5% (contrapartida máxima)</option>
+            </select>
           </label>
+          <p id="avisoPrevComp" class="aviso-campo" hidden>Sem desconto: a remuneração do cargo efetivo não passa do teto do INSS (R$ 8.475,55).</p>
         </div>
       </div>
       <button type="button" onclick="calcular()">Calcular Remuneração TJRJ</button>
@@ -216,7 +224,7 @@
 
   </main>
 
-  <script src="calculo.js?v=1.3"></script>
-  <script src="script.js?v=1.3"></script>
+  <script src="calculo.js?v=1.3-2"></script>
+  <script src="script.js?v=1.3-2"></script>
 </body>
 </html>
