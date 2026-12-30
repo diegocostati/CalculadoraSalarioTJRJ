@@ -64,8 +64,7 @@ function descreverServidor() {
   };
   return {
     cargo: texto("cargo"),
-    padrao: texto("padrao").split(" (")[0],
-    trienios: texto("trieniosQuantidade")
+    padrao: texto("padrao").split(" (")[0]
   };
 }
 
@@ -181,45 +180,142 @@ function calcular() {
   document.getElementById("avisoCompartilhar").textContent = "";
 }
 
-function montarResumo() {
-  const r = calcularRemuneracao(lerFormulario());
-  const { cargo, padrao, trienios } = descreverServidor();
-  const descontos = r.brutoAposTeto + r.totalAuxilios - r.liquido;
+// Dados do resumo compartilhado; a pensão entra só no total de descontos
+function dadosDoResumo() {
+  const entrada = lerFormulario();
+  const r = calcularRemuneracao(entrada);
+  const { cargo, padrao } = descreverServidor();
+  const textoAQ = document.getElementById("adicionalQualificacao").selectedOptions[0].text;
 
+  const detalhes = [
+    entrada.qtdTrienios > 0 ? `${entrada.qtdTrienios} ${entrada.qtdTrienios === 1 ? "triênio" : "triênios"}` : "Sem triênios"
+  ];
+  if (entrada.percentualAQ > 0) detalhes.push(textoAQ.split(" (")[0]);
+  if (r.valorChefia > 0) detalhes.push(entrada.cargoChefia === "dgcg" ? "DG/CG" : entrada.cargoChefia.toUpperCase());
+
+  return {
+    cargo: `${cargo}, padrão ${padrao}`,
+    detalhes: detalhes.join(" · "),
+    bruto: r.brutoAposTeto,
+    descontos: r.brutoAposTeto + r.totalAuxilios - r.liquido,
+    auxilios: r.totalAuxilios,
+    salario: r.liquido - r.totalAuxilios,
+    liquido: r.liquido
+  };
+}
+
+function montarTexto(d) {
   return [
     "*Simulação de remuneração TJRJ 2026*",
-    `${cargo}, padrão ${padrao}`,
-    trienios.startsWith("Nenhum") ? "Sem triênios" : trienios.replace("Triênio", "triênio").replace(" - Máximo", ""),
+    d.cargo,
+    `*Líquido estimado: ${formatarMoeda(d.liquido)}*`,
     "",
-    `Bruto: ${formatarMoeda(r.brutoAposTeto)}`,
-    `Descontos: ${formatarMoeda(descontos)}`,
-    `Auxílios: ${formatarMoeda(r.totalAuxilios)}`,
-    `*Líquido estimado: ${formatarMoeda(r.liquido)}*`,
-    "",
-    "Valores estimados. Faça a sua simulação:",
-    ENDERECO
+    `Faça a sua simulação: ${ENDERECO}`,
+    "Comissão de Aprovados de TI: @aprovadostjrjti25"
   ].join("\n").replace(/\u00a0/g, " ");
 }
 
-// No celular abre o menu de compartilhar (WhatsApp etc.); no computador copia o texto
-async function compartilhar() {
-  const texto = montarResumo();
-  const aviso = document.getElementById("avisoCompartilhar");
+// Desenha o resumo em uma imagem de 1080 x 1350 (formato que o WhatsApp e o Instagram mostram inteiro)
+function desenharImagem(d) {
+  const tela = document.createElement("canvas");
+  tela.width = 1080;
+  tela.height = 1350;
+  const c = tela.getContext("2d");
+  const margem = 84;
+  const largura = tela.width - margem * 2;
 
-  if (navigator.share) {
+  const texto = (conteudo, x, y, tamanho, cor, { peso = 400, alinhar = "left" } = {}) => {
+    c.fillStyle = cor;
+    c.textAlign = alinhar;
+    let atual = tamanho;
+    do {
+      c.font = `${peso} ${atual}px Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+      atual -= 2;
+    } while (c.measureText(conteudo).width > largura && atual > 20);
+    c.fillText(conteudo, x, y);
+  };
+
+  c.fillStyle = "#0f172a";
+  c.fillRect(0, 0, tela.width, tela.height);
+  c.fillStyle = "#38bdf8";
+  c.fillRect(0, 0, tela.width, 14);
+
+  texto("Simulação de remuneração TJRJ 2026", margem, 128, 40, "#7dd3fc", { peso: 700 });
+  texto(d.cargo, margem, 212, 52, "#f8fafc", { peso: 700 });
+  texto(d.detalhes, margem, 270, 36, "#cbd5e1");
+
+  texto("Líquido estimado por mês", margem, 398, 38, "#cbd5e1");
+  texto(formatarMoeda(d.liquido), margem, 516, 118, "#34d399", { peso: 800 });
+
+  // Barra: para onde vai o dinheiro
+  const partes = [[Math.max(0, d.salario), "#38bdf8"], [d.auxilios, "#34d399"], [d.descontos, "#fb7185"]];
+  const total = partes.reduce((soma, [valor]) => soma + valor, 0);
+  let x = margem;
+  for (const [valor, cor] of partes) {
+    const tamanho = (valor / total) * largura;
+    c.fillStyle = cor;
+    c.fillRect(x, 580, Math.max(0, tamanho - 4), 28);
+    x += tamanho;
+  }
+
+  const linhas = [
+    ["Salário após descontos", formatarMoeda(d.salario), "#38bdf8"],
+    ["Auxílios", formatarMoeda(d.auxilios), "#34d399"],
+    ["Descontos", formatarMoeda(d.descontos), "#fb7185"],
+    ["Remuneração bruta", formatarMoeda(d.bruto), null]
+  ];
+  linhas.forEach(([nome, valor, cor], indice) => {
+    const y = 700 + indice * 84;
+    if (cor) {
+      c.fillStyle = cor;
+      c.fillRect(margem, y - 26, 26, 26);
+    } else {
+      c.fillStyle = "#334155";
+      c.fillRect(margem, y - 58, largura, 2);
+    }
+    texto(nome, margem + (cor ? 46 : 0), y, 38, "#cbd5e1");
+    texto(valor, margem + largura, y, 38, "#f8fafc", { peso: 700, alinhar: "right" });
+  });
+
+  // Créditos
+  c.fillStyle = "#1e293b";
+  c.fillRect(0, 1050, tela.width, 300);
+  texto("Faça a sua simulação", margem, 1118, 34, "#cbd5e1");
+  texto(ENDERECO.replace("https://", "").replace(/\/$/, ""), margem, 1168, 36, "#7dd3fc", { peso: 700 });
+  texto("Comissão de Aprovados de TI · @aprovadostjrjti25", margem, 1238, 34, "#f8fafc", { peso: 700 });
+  texto("Valores estimados. Ferramenta sem vínculo com o TJRJ.", margem, 1294, 28, "#a3b1c6");
+
+  return new Promise(resolver => tela.toBlob(resolver, "image/png"));
+}
+
+// No celular abre o menu de compartilhar (WhatsApp etc.); no computador baixa a imagem e copia o texto
+async function compartilhar() {
+  const dados = dadosDoResumo();
+  const texto = montarTexto(dados);
+  const aviso = document.getElementById("avisoCompartilhar");
+  const imagem = await desenharImagem(dados);
+  const arquivo = new File([imagem], "simulacao-tjrj.png", { type: "image/png" });
+
+  if (navigator.canShare && navigator.canShare({ files: [arquivo] })) {
     try {
-      await navigator.share({ text: texto });
+      await navigator.share({ files: [arquivo], text: texto });
       return;
     } catch (erro) {
       if (erro.name === "AbortError") return; // a pessoa fechou o menu
     }
   }
 
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(imagem);
+  link.download = arquivo.name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+
   try {
     await navigator.clipboard.writeText(texto);
-    aviso.textContent = "Resumo copiado. Agora é só colar na conversa.";
+    aviso.textContent = "Imagem baixada e texto copiado. Agora é só enviar na conversa.";
   } catch {
-    aviso.textContent = "Não foi possível compartilhar neste navegador.";
+    aviso.textContent = "Imagem baixada. Agora é só enviar na conversa.";
   }
 }
 
